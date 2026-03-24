@@ -13,14 +13,21 @@ def get_item_service(
     writer_session: AsyncSession = Depends(get_writer_session),
     reader_session: AsyncSession = Depends(get_reader_session),
 ) -> ItemService:
-    """ItemService 의존성 주입."""
+    """쓰기 + 읽기 세션을 모두 주입하는 ItemService. (CUD 엔드포인트용)"""
     return ItemService(writer_session=writer_session, reader_session=reader_session)
+
+
+def get_item_reader_service(
+    reader_session: AsyncSession = Depends(get_reader_session),
+) -> ItemService:
+    """읽기 세션만 주입하는 ItemService. (읽기 전용 엔드포인트용)"""
+    return ItemService(writer_session=reader_session, reader_session=reader_session)
 
 
 @router.get("", response_model=PaginatedResponse[ItemResponse])
 async def list_items(
     pagination: PaginationParams = Depends(),
-    service: ItemService = Depends(get_item_service),
+    service: ItemService = Depends(get_item_reader_service),
 ):
     """Item 목록 조회 (페이지네이션)."""
     items, total = await service.get_items(offset=pagination.offset, limit=pagination.size)
@@ -35,7 +42,7 @@ async def list_items(
 @router.get("/{item_id}", response_model=BaseResponse[ItemResponse])
 async def get_item(
     item_id: int,
-    service: ItemService = Depends(get_item_service),
+    service: ItemService = Depends(get_item_reader_service),
 ):
     """Item 단건 조회."""
     item = await service.get_item(item_id)

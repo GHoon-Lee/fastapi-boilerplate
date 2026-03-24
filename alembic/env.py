@@ -5,6 +5,8 @@ from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from sqlalchemy.engine import make_url
+
 from src.core.configs import settings
 # 모든 모델을 import해야 Alembic이 테이블을 감지합니다.
 # 새 모델 추가 시 여기에 import를 추가하세요.
@@ -16,11 +18,9 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Writer URL을 동적으로 설정 (.env / 환경변수에서 읽어옴)
-config.set_main_option(
-    "sqlalchemy.url",
-    settings.DATABASE_WRITER_URL.replace("+asyncpg", ""),  # alembic은 sync 드라이버 사용
-)
+# async 드라이버를 sync로 변환 (e.g. postgresql+asyncpg → postgresql)
+sync_url = make_url(settings.DATABASE_WRITER_URL).set(drivername="postgresql")
+config.set_main_option("sqlalchemy.url", str(sync_url))
 
 target_metadata = Base.metadata
 

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +20,7 @@ class Settings(BaseSettings):
     # 애플리케이션
     APP_NAME: str = "fastapi-boilerplate"
     DEBUG: bool = False
-    LOG_LEVEL: str = "INFO"
+    LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     # DB - Writer (필수)
     DATABASE_WRITER_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/app"
@@ -35,5 +37,4 @@ class Settings(BaseSettings):
         return self.DATABASE_READER_URL or self.DATABASE_WRITER_URL
 
 
-# 싱글톤 인스턴스
 settings = Settings()

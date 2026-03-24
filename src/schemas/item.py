@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # --- Request ---
 
@@ -8,15 +8,15 @@ from pydantic import BaseModel
 class ItemCreate(BaseModel):
     """Item 생성 요청."""
 
-    name: str
-    description: str | None = None
+    name: str = Field(min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=1000)
 
 
 class ItemUpdate(BaseModel):
     """Item 수정 요청. 모든 필드 Optional."""
 
-    name: str | None = None
-    description: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=1000)
 
 
 # --- Response ---

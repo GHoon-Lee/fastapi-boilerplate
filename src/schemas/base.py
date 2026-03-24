@@ -1,6 +1,6 @@
 from typing import Generic, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 T = TypeVar("T")
 
@@ -41,8 +41,8 @@ class PaginationParams(BaseModel):
     Depends(PaginationParams)로 주입하여 사용합니다.
     """
 
-    page: int = 1
-    size: int = 20
+    page: int = Field(default=1, ge=1)
+    size: int = Field(default=20, ge=1, le=100)
 
     @property
     def offset(self) -> int:

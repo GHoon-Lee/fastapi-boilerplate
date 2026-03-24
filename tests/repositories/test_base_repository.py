@@ -6,13 +6,7 @@ get, get_multi, count, create, update, delete를 검증합니다.
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
-from src.models.item import Item
-from src.repositories.base import BaseRepository
-
-
-class ItemRepo(BaseRepository[Item]):
-    def __init__(self, session: AsyncSession):
-        super().__init__(Item, session)
+from src.repositories.item import ItemRepository as ItemRepo
 
 
 # --- Create ---

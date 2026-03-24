@@ -14,17 +14,19 @@ class ItemService:
     """
 
     def __init__(self, writer_session: AsyncSession, reader_session: AsyncSession):
-        # write 작업용 리포지토리
         self._writer_repo = ItemRepository(writer_session)
-        # read 작업용 리포지토리
         self._reader_repo = ItemRepository(reader_session)
 
-    async def get_item(self, item_id: int) -> Item:
-        """단건 조회. 없으면 404."""
-        item = await self._reader_repo.get(item_id)
+    async def _get_or_raise(self, item_id: int, *, repo: ItemRepository | None = None) -> Item:
+        """ID로 조회하고 없으면 NotFoundException을 발생시킵니다."""
+        item = await (repo or self._reader_repo).get(item_id)
         if not item:
             raise NotFoundException(message=f"Item(id={item_id}) not found")
         return item
+
+    async def get_item(self, item_id: int) -> Item:
+        """단건 조회. 없으면 404."""
+        return await self._get_or_raise(item_id)
 
     async def get_items(self, offset: int = 0, limit: int = 20) -> tuple[list[Item], int]:
         """다건 조회 + 전체 카운트. (페이지네이션용)"""
@@ -38,16 +40,11 @@ class ItemService:
 
     async def update_item(self, item_id: int, data: ItemUpdate) -> Item:
         """Item 수정. None이 아닌 필드만 업데이트."""
-        item = await self._writer_repo.get(item_id)
-        if not item:
-            raise NotFoundException(message=f"Item(id={item_id}) not found")
-        # exclude_unset: 요청에 포함되지 않은 필드는 제외
+        item = await self._get_or_raise(item_id, repo=self._writer_repo)
         update_data = data.model_dump(exclude_unset=True)
         return await self._writer_repo.update(item, **update_data)
 
     async def delete_item(self, item_id: int) -> None:
         """Item 삭제."""
-        item = await self._writer_repo.get(item_id)
-        if not item:
-            raise NotFoundException(message=f"Item(id={item_id}) not found")
+        item = await self._get_or_raise(item_id, repo=self._writer_repo)
         await self._writer_repo.delete(item)
